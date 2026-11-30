@@ -12,7 +12,23 @@ import {
 } from "better-auth/plugins/admin/access";
 
 // =====================================
-// 1. MongoDB Connection
+// 1. Environment Variables Validation
+// =====================================
+
+const requiredEnv = [
+  "MONGODB_URI",
+  "BETTER_AUTH_SECRET",
+  "BETTER_AUTH_URL",
+];
+
+for (const key of requiredEnv) {
+  if (!process.env[key]) {
+    throw new Error(`${key} is missing from environment variables.`);
+  }
+}
+
+// =====================================
+// 2. MongoDB Connection
 // =====================================
 
 export const mongoClient = new MongoClient(
@@ -22,7 +38,7 @@ export const mongoClient = new MongoClient(
 const db = mongoClient.db();
 
 // =====================================
-// 2. FixMate Role & Access Control
+// 3. FixMate Role & Access Control
 // =====================================
 
 const statement = {
@@ -46,18 +62,28 @@ const technicianRole = ac.newRole({
 });
 
 // =====================================
-// 3. Trusted Origins
+// 4. Trusted Origins
 // =====================================
 
 const trustedOrigins = [
-  "http://localhost:3000",
-  "http://localhost:5000",
+  // Production Frontend
   "https://fix-mate-bice.vercel.app",
-  process.env.CLIENT_URL,
-].filter(Boolean);
+
+  // Current Vercel Preview Deployment
+  "https://fix-mate-r4bomlw8r-ai-web-engineering.vercel.app",
+
+  // Local Development
+  "http://localhost:3000",
+
+  // Additional Client URLs from Render
+  ...(process.env.CLIENT_URL || "")
+    .split(",")
+    .map((url) => url.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
+];
 
 // =====================================
-// 4. Better Auth Configuration
+// 5. Better Auth Configuration
 // =====================================
 
 const auth = betterAuth({
@@ -67,16 +93,14 @@ const auth = betterAuth({
 
   secret: process.env.BETTER_AUTH_SECRET,
 
+  // IMPORTANT:
+  // This must be the public Frontend URL,
+  // because Better Auth requests go through
+  // the Next.js rewrite proxy.
+
   baseURL: process.env.BETTER_AUTH_URL,
 
   trustedOrigins,
-
-  advanced: {
-    defaultCookieAttributes: {
-      sameSite: "none",
-      secure: true,
-    },
-  },
 
   emailAndPassword: {
     enabled: true,
@@ -88,10 +112,12 @@ const auth = betterAuth({
         type: "string",
         required: false,
       },
+
       area: {
         type: "string",
         required: false,
       },
+
       bio: {
         type: "string",
         required: false,
@@ -102,7 +128,9 @@ const auth = betterAuth({
   plugins: [
     adminPlugin({
       defaultRole: "customer",
+
       ac,
+
       roles: {
         admin: adminRole,
         customer: customerRole,

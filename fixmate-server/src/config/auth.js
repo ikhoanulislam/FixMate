@@ -69,7 +69,10 @@ const trustedOrigins = [
   // Production Frontend
   "https://fix-mate-bice.vercel.app",
 
-  // Current Vercel Preview Deployment
+  // Vercel Git Branch URL
+  "https://fix-mate-git-main-ai-web-engineering.vercel.app",
+
+  // Previous Preview URL
   "https://fix-mate-r4bomlw8r-ai-web-engineering.vercel.app",
 
   // Local Development
@@ -93,11 +96,7 @@ const auth = betterAuth({
 
   secret: process.env.BETTER_AUTH_SECRET,
 
-  // IMPORTANT:
-  // This must be the public Frontend URL,
-  // because Better Auth requests go through
-  // the Next.js rewrite proxy.
-
+  // Requests are routed through Next.js rewrite proxy.
   baseURL: process.env.BETTER_AUTH_URL,
 
   trustedOrigins,
@@ -112,12 +111,10 @@ const auth = betterAuth({
         type: "string",
         required: false,
       },
-
       area: {
         type: "string",
         required: false,
       },
-
       bio: {
         type: "string",
         required: false,
@@ -128,9 +125,7 @@ const auth = betterAuth({
   plugins: [
     adminPlugin({
       defaultRole: "customer",
-
       ac,
-
       roles: {
         admin: adminRole,
         customer: customerRole,

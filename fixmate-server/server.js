@@ -29,9 +29,16 @@ console.log(
 );
 
 // CORS Configuration
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
-  .split(",")
-  .map((url) => url.trim().replace(/\/+$/, ""));
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://fix-mate-bice.vercel.app",
+  ...(process.env.CLIENT_URL || "")
+    .split(",")
+    .map((url) => url.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
+];
+
+console.log("Allowed CORS Origins:", allowedOrigins);
 
 app.use(
   cors({

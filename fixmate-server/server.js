@@ -23,22 +23,15 @@ import paymentRoutes from "./src/routes/paymentRoutes.js";
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// =====================================
-// 1. Environment Configuration Check
-// =====================================
-
 console.log(
   "STRIPE_CURRENCY:",
   JSON.stringify(process.env.STRIPE_CURRENCY)
 );
 
-// =====================================
-// 2. CORS Configuration
-// =====================================
-
+// CORS Configuration
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
   .split(",")
-  .map((url) => url.trim());
+  .map((url) => url.trim().replace(/\/+$/, ""));
 
 app.use(
   cors({
@@ -53,39 +46,24 @@ app.use(
   })
 );
 
-// =====================================
-// 3. Better Auth Handler
-// =====================================
+// Better Auth Handler - Express 5
+app.all("/api/auth/*splat", toNodeHandler(auth));
 
-app.all("/api/auth/{*any}", toNodeHandler(auth));
-
-// =====================================
-// 4. JSON Middleware
-// =====================================
-
+// JSON Middleware
 app.use(express.json());
 
-// =====================================
-// 5. API Routes
-// =====================================
-
+// API Routes
 app.use("/api/admin", adminRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/payments", paymentRoutes);
 
-// =====================================
-// 6. Home Route
-// =====================================
-
+// Home Route
 app.get("/", (req, res) => {
   res.status(200).send("FixMate Server is Running!");
 });
 
-// =====================================
-// 7. Authentication Test
-// =====================================
-
+// Authentication Test
 app.get("/api/test/protected", verifyToken, (req, res) => {
   return res.status(200).json({
     success: true,
@@ -94,10 +72,7 @@ app.get("/api/test/protected", verifyToken, (req, res) => {
   });
 });
 
-// =====================================
-// 8. Customer Test
-// =====================================
-
+// Customer Test
 app.get("/api/test/customer", verifyToken, verifyCustomer, (req, res) => {
   return res.status(200).json({
     success: true,
@@ -105,10 +80,7 @@ app.get("/api/test/customer", verifyToken, verifyCustomer, (req, res) => {
   });
 });
 
-// =====================================
-// 9. Technician Test
-// =====================================
-
+// Technician Test
 app.get("/api/test/technician", verifyToken, verifyTechnician, (req, res) => {
   return res.status(200).json({
     success: true,
@@ -116,10 +88,7 @@ app.get("/api/test/technician", verifyToken, verifyTechnician, (req, res) => {
   });
 });
 
-// =====================================
-// 10. Admin Test
-// =====================================
-
+// Admin Test
 app.get("/api/test/admin", verifyToken, verifyAdmin, (req, res) => {
   return res.status(200).json({
     success: true,
@@ -127,26 +96,22 @@ app.get("/api/test/admin", verifyToken, verifyAdmin, (req, res) => {
   });
 });
 
-// =====================================
-// 11. Start Server
-// =====================================
-
+// Start Server
 const startServer = async () => {
   try {
     if (!process.env.MONGODB_URI) {
-      throw new Error("MONGODB_URI is missing from .env");
+      throw new Error("MONGODB_URI is missing from environment variables.");
     }
 
     if (!process.env.BETTER_AUTH_SECRET) {
-      throw new Error("BETTER_AUTH_SECRET is missing from .env");
+      throw new Error("BETTER_AUTH_SECRET is missing from environment variables.");
     }
 
     if (!process.env.BETTER_AUTH_URL) {
-      throw new Error("BETTER_AUTH_URL is missing from .env");
+      throw new Error("BETTER_AUTH_URL is missing from environment variables.");
     }
 
     await mongoClient.connect();
-
     console.log("Better Auth MongoDB Connected");
 
     await connectDB();
@@ -155,10 +120,8 @@ const startServer = async () => {
       console.log(`FixMate Server running on port ${PORT}`);
     });
   } catch (error) {
-    console.error("Server startup failed:", error.message);
-
+    console.error("Server startup failed:", error);
     await mongoClient.close().catch(() => {});
-
     process.exit(1);
   }
 };

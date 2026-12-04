@@ -25,7 +25,7 @@ export const verifyToken = async (req, res, next) => {
 
     return next();
   } catch (error) {
-    console.error("Authentication Error:", error);
+    console.error("[AUTHENTICATION ERROR]", error);
 
     return res.status(500).json({
       success: false,
@@ -49,7 +49,21 @@ const verifyRole = (...allowedRoles) => {
 
     const userRole = req.user.role;
 
+    // Diagnostic logging
+    console.log("[ROLE CHECK]", {
+      userRole,
+      allowedRoles,
+      userId: req.user.id,
+      path: req.originalUrl,
+    });
+
     if (!allowedRoles.includes(userRole)) {
+      console.warn("[ROLE ACCESS DENIED]", {
+        userRole,
+        allowedRoles,
+        path: req.originalUrl,
+      });
+
       return res.status(403).json({
         success: false,
         message: "Access denied. Insufficient permission.",

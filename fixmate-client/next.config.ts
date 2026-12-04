@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
-const API_URL =
-  process.env.API_URL || "https://fixmate-server-i1bb.onrender.com";
+const API_URL = "https://fixmate-server-i1bb.onrender.com";
 
 const nextConfig: NextConfig = {
   async rewrites() {

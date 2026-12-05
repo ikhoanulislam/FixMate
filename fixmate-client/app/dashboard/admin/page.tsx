@@ -6,9 +6,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/app/lib/auth-client";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
 type PendingService = {
   _id: string;
   title: string;
@@ -65,14 +62,14 @@ export default function AdminDashboard() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/admin/pending-services`,
-        {
-          method: "GET",
-          credentials: "include",
-          cache: "no-store",
-        }
-      );
+      const response = await fetch("/api/admin/pending-services", {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+        },
+      });
 
       const data: ApiResponse = await response.json().catch(() => null);
 
@@ -113,12 +110,13 @@ export default function AdminDashboard() {
       setMessage("");
 
       const response = await fetch(
-        `${API_URL}/admin/services/${serviceId}/${action}`,
+        `/api/admin/services/${encodeURIComponent(serviceId)}/${action}`,
         {
           method: "PATCH",
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
+            Accept: "application/json",
           },
         }
       );
@@ -166,12 +164,13 @@ export default function AdminDashboard() {
       setMessage("");
 
       const response = await fetch(
-        `${API_URL}/admin/assign-technician`,
+        "/api/admin/assign-technician",
         {
           method: "PATCH",
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
+            Accept: "application/json",
           },
           body: JSON.stringify({
             email: technicianEmail.trim().toLowerCase(),

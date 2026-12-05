@@ -6,9 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/app/lib/auth-client";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
 type Booking = {
   _id: string;
   serviceTitle: string;
@@ -80,7 +77,7 @@ export default function CustomerDashboard() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/bookings/customer`, {
+      const response = await fetch("/api/bookings/customer", {
         method: "GET",
         credentials: "include",
         cache: "no-store",

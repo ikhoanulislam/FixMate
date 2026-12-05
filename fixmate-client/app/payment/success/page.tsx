@@ -6,9 +6,6 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { authClient } from "@/app/lib/auth-client";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
 type VerificationResponse = {
   success?: boolean;
   message?: string;
@@ -59,7 +56,7 @@ function PaymentSuccessContent() {
     const verifyPayment = async () => {
       try {
         const response = await fetch(
-          `${API_URL}/payments/verify-session?session_id=${encodeURIComponent(sessionId)}`,
+          `/api/payments/verify-session?session_id=${encodeURIComponent(sessionId)}`,
           {
             method: "GET",
             credentials: "include",

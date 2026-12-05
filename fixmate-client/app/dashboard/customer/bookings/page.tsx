@@ -31,9 +31,6 @@ type CheckoutResponse = {
   url?: string;
 };
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
 function getStatusStyle(status: string) {
   const styles: Record<string, string> = {
     requested: "bg-yellow-500/10 text-yellow-400",
@@ -159,7 +156,7 @@ export default function CustomerBookingsPage() {
       setPayingBookingId(bookingId);
 
       const response = await fetch(
-        `${API_URL}/payments/checkout-session`,
+        "/api/payments/checkout-session",
         {
           method: "POST",
           headers: {

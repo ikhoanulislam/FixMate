@@ -127,6 +127,7 @@ function BookingPageContent() {
     const fetchService = async () => {
       try {
         setLoading(true);
+ 
         setError("");
 
         const response = await fetch(
@@ -244,7 +245,7 @@ function BookingPageContent() {
     try {
       setSubmitting(true);
 
-      const response = await fetch(`${API_URL}/bookings`, {
+      const response = await fetch("/api/bookings", {
         method: "POST",
         credentials: "include",
         headers: {

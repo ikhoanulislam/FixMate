@@ -94,7 +94,7 @@ export default function CustomerBookingsPage() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/bookings/customer`, {
+        const response = await fetch("/api/bookings/customer", {
           method: "GET",
           credentials: "include",
           cache: "no-store",
